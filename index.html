@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Currency Converter</title>
+  <style>
+    body {
+      background: #f1f5f9;
+      font-family: 'Poppins', sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .converter-container {
+      background: #fff;
+      padding: 25px 35px;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      width: 320px;
+      text-align: center;
+    }
+
+    h2 {
+      margin-bottom: 20px;
+      color: #333;
+    }
+
+    .input-group {
+      margin-bottom: 15px;
+      text-align: left;
+    }
+
+    label {
+      display: block;
+      font-weight: 500;
+      margin-bottom: 5px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 16px;
+    }
+
+    button {
+      width: 100%;
+      background: #007bff;
+      color: white;
+      border: none;
+      padding: 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: #0056b3;
+    }
+
+    #result {
+      margin-top: 20px;
+      font-weight: bold;
+      color: #222;
+    }
+  </style>
+</head>
+<body>
+  <div class="converter-container">
+    <h2>💱 Currency Converter</h2>
+    <div class="converter">
+      <div class="input-group">
+        <label for="amount">Amount:</label>
+        <input type="number" id="amount" value="1" min="0" />
+      </div>
+
+      <div class="input-group">
+        <label for="from">From:</label>
+        <select id="from"></select>
+      </div>
+
+      <div class="input-group">
+        <label for="to">To:</label>
+        <select id="to"></select>
+      </div>
+
+      <button id="convert">Convert</button>
+
+      <div id="result"></div>
+    </div>
+  </div>
+
+  <script>
+    const fromCurrency = document.getElementById("from");
+    const toCurrency = document.getElementById("to");
+    const convertBtn = document.getElementById("convert");
+    const resultDiv = document.getElementById("result");
+    const amountInput = document.getElementById("amount");
+
+    // Free exchange rate API
+    const API_URL = "https://api.exchangerate-api.com/v4/latest/USD";
+
+    // Load all available currencies
+    async function loadCurrencies() {
+      try {
+        const res = await fetch(API_URL);
+        const data = await res.json();
+        const currencies = Object.keys(data.rates);
+
+        currencies.forEach((currency) => {
+          const option1 = document.createElement("option");
+          const option2 = document.createElement("option");
+          option1.value = option2.value = currency;
+          option1.textContent = option2.textContent = currency;
+
+          fromCurrency.appendChild(option1);
+          toCurrency.appendChild(option2);
+        });
+
+        fromCurrency.value = "USD";
+        toCurrency.value = "EUR";
+      } catch (error) {
+        resultDiv.textContent = "⚠️ Failed to load currencies.";
+      }
+    }
+
+    // Convert currency
+    async function convertCurrency() {
+      const amount = amountInput.value;
+      const from = fromCurrency.value;
+      const to = toCurrency.value;
+
+      if (amount === "" || amount <= 0) {
+        resultDiv.textContent = "⚠️ Please enter a valid amount.";
+        return;
+      }
+
+      try {
+        resultDiv.textContent = "⏳ Converting...";
+        const res = await fetch(`https://api.exchangerate-api.com/v4/latest/${from}`);
+        const data = await res.json();
+
+        const rate = data.rates[to];
+        const convertedAmount = (amount * rate).toFixed(2);
+
+        resultDiv.textContent = `${amount} ${from} = ${convertedAmount} ${to}`;
+      } catch (error) {
+        resultDiv.textContent = "❌ Error fetching exchange rate.";
+      }
+    }
+
+    loadCurrencies();
+    convertBtn.addEventListener("click", convertCurrency);
+  </script>
+</body>
+</html>
